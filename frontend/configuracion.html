@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Configuración - ERP Vallegrande</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background-color: #f5f3eb;
+      font-family: 'Segoe UI', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 240px;
+      height: 100%;
+      background-color: #e4e0cc;
+      padding-top: 60px;
+      transition: transform 0.3s ease-in-out;
+      z-index: 999;
+      box-shadow: 2px 0 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .sidebar.collapsed {
+      transform: translateX(-100%);
+    }
+
+    .sidebar a {
+      display: block;
+      padding: 12px 20px;
+      color: #333;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .sidebar a.active,
+    .sidebar a:hover {
+      background-color: #7d8b4d;
+      color: #fff;
+      border-radius: 8px;
+      margin: 4px 12px;
+    }
+
+    .navbar {
+      background-color: #f0ead2;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .menu-toggle {
+      cursor: pointer;
+      font-size: 1.8rem;
+      color: #5a5a2c;
+    }
+
+    .content {
+      margin-left: 0;
+      padding: 80px 20px 20px;
+      transition: margin-left 0.3s ease-in-out;
+    }
+
+    .content.shifted {
+      margin-left: 240px;
+    }
+
+    .card {
+      border-radius: 16px;
+      border: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      background-color: white;
+      margin-bottom: 20px;
+    }
+
+    .btn-olive {
+      background-color: #7d8b4d;
+      color: white;
+      border: none;
+    }
+
+    .btn-olive:hover {
+      background-color: #6f7c45;
+    }
+
+    .profile-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      margin: 0 auto 15px;
+      background-color: #7d8b4d;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      font-weight: bold;
+      overflow: hidden;
+    }
+
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 10px;
+      top: 38px;
+      cursor: pointer;
+      color: #666;
+      background: none;
+      border: none;
+      font-size: 1rem;
+    }
+
+    .preview-image {
+      max-width: 200px;
+      max-height: 200px;
+      margin-top: 15px;
+      border-radius: 8px;
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.show {
+        transform: translateX(0);
+      }
+      .content {
+        margin-left: 0 !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- 🔸 Navbar -->
+  <nav class="navbar navbar-light px-3 fixed-top">
+    <div class="d-flex align-items-center">
+      <span class="menu-toggle me-3" id="toggleSidebar">☰</span>
+      <img src="img/logo_vallegrande.png" alt="Logo" height="40" class="me-2">
+      <span class="navbar-brand mb-0 h4">Configuración - Vallegrande</span>
+    </div>
+
+    <div class="d-flex align-items-center gap-3">
+      <div>
+        <small class="text-muted d-block" id="userRole">Empleado</small>
+        <strong id="userDisplay">Usuario</strong>
+      </div>
+      <div class="rounded-circle bg-dark text-white d-flex justify-content-center align-items-center"
+        style="width:35px;height:35px;" id="userInitial">U</div>
+      <button id="logoutBtn" class="btn btn-sm btn-outline-danger" title="Cerrar sesión">
+        🚪 Salir
+      </button>
+    </div>
+  </nav>
+
+  <!-- 🔹 Sidebar -->
+  <div class="sidebar collapsed" id="sidebarMenu">
+    <a href="index.html" id="linkDashboard">🏠 Dashboard</a>
+    <a href="productos.html">📦 Inventario</a>
+    <a href="clientes.html">👥 Clientes</a>
+    <a href="remisiones.html">🧾 Remisiones</a>
+    <a href="reportes.html" id="linkReportes">📊 Reportes</a>
+    <a href="despachos.html" id="linkDespachos">🚚 Despachos</a>
+    <a href="configuracion.html" class="active">⚙️ Configuración</a>
+  </div>
+
+  <!-- 🔹 Contenido -->
+  <div class="content" id="mainContent">
+    <div class="container-fluid" style="max-width: 600px;">
+
+      <h3 class="fw-bold text-secondary mb-4">⚙️ Mi Configuración</h3>
+
+      <!-- 🔸 SECCIÓN: Foto de Perfil -->
+      <div class="card p-4">
+        <h5 class="mb-3">📸 Foto de Perfil</h5>
+        <div class="text-center">
+          <div class="profile-avatar" id="profileAvatarContainer">
+            <span id="userInitialDisplay">U</span>
+          </div>
+          <input type="file" id="profilePictureInput" accept="image/*" style="display: none;">
+          <button class="btn btn-olive btn-sm" id="uploadPictureBtn">📤 Cambiar Foto</button>
+          <img id="previewImage" class="preview-image" alt="Vista previa">
+        </div>
+      </div>
+
+      <!-- 🔸 SECCIÓN: Información Personal -->
+      <div class="card p-4">
+        <h5 class="mb-3">👤 Información Personal</h5>
+        <div class="mb-3">
+          <label class="form-label">Nombre</label>
+          <input type="text" class="form-control" id="nombreField" disabled>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Usuario</label>
+          <input type="text" class="form-control" id="usernameField" disabled>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Rol</label>
+          <input type="text" class="form-control" id="roleField" disabled>
+        </div>
+        <small class="text-muted">Estos datos son gestionados por el administrador</small>
+      </div>
+
+      <!-- 🔸 SECCIÓN: Cambiar Contraseña -->
+      <div class="card p-4">
+        <h5 class="mb-3">🔐 Cambiar Contraseña</h5>
+
+        <div class="mb-3 position-relative">
+          <label class="form-label">Contraseña Actual</label>
+          <input type="password" class="form-control" id="currentPasswordField" placeholder="Ingresa tu contraseña actual">
+          <button class="toggle-password" type="button" data-toggle="currentPasswordField">👁️</button>
+          <small class="text-danger d-none" id="currentPasswordError"></small>
+        </div>
+
+        <hr>
+
+        <div class="mb-3 position-relative">
+          <label class="form-label">Nueva Contraseña</label>
+          <input type="password" class="form-control" id="newPasswordField" placeholder="Mínimo 6 caracteres">
+          <button class="toggle-password" type="button" data-toggle="newPasswordField">👁️</button>
+          <small class="text-danger d-none" id="newPasswordError"></small>
+        </div>
+
+        <div class="mb-3 position-relative">
+          <label class="form-label">Confirmar Nueva Contraseña</label>
+          <input type="password" class="form-control" id="confirmPasswordField" placeholder="Repite tu nueva contraseña">
+          <button class="toggle-password" type="button" data-toggle="confirmPasswordField">👁️</button>
+          <small class="text-danger d-none" id="confirmPasswordError"></small>
+        </div>
+      </div>
+
+      <!-- 🔸 BOTONES DE ACCIÓN -->
+      <div class="d-flex gap-2 mb-4">
+        <button class="btn btn-olive flex-grow-1" id="saveButton">💾 Guardar Cambios</button>
+        <button class="btn btn-outline-secondary flex-grow-1" id="cancelButton">❌ Cancelar</button>
+      </div>
+
+      <!-- 🔸 MENSAJES -->
+      <div id="successMessage" class="alert alert-success" role="alert" style="display: none;">
+        ✅ <span id="successText"></span>
+      </div>
+      <div id="errorMessage" class="alert alert-danger" role="alert" style="display: none;">
+        ❌ <span id="errorText"></span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="auth.js"></script>
+
+  <script>
+    // ===== AUTENTICACIÓN =====
+    let currentUser = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Verificar autenticación
+      currentUser = await checkAuth();
+
+      if (!currentUser) {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      // Actualizar navbar
+      document.getElementById('userDisplay').textContent = currentUser.nombre;
+      document.getElementById('userRole').textContent =
+        currentUser.rol === 'admin' ? '👑 Administrador' : '👤 Empleado';
+      document.getElementById('userInitial').textContent = currentUser.nombre.charAt(0).toUpperCase();
+      document.getElementById('userInitialDisplay').textContent = currentUser.nombre.charAt(0).toUpperCase();
+
+      // Ocultar pestañas no permitidas para employee
+      if (currentUser.rol === 'employee') {
+        document.getElementById('linkDashboard').style.display = 'none';
+        document.getElementById('linkReportes').style.display = 'none';
+        document.getElementById('linkDespachos').style.display = 'none';
+      }
+
+      // Agregar evento al botón logout
+      const logoutBtn = document.getElementById('logoutBtn');
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          logout();
+        });
+      }
+
+      // === Menú lateral ===
+      const toggle = document.getElementById('toggleSidebar');
+      const sidebar = document.getElementById('sidebarMenu');
+      const content = document.getElementById('mainContent');
+      toggle.addEventListener('click', () => {
+        sidebar.classList.toggle('collapsed');
+        content.classList.toggle('shifted');
+      });
+
+      // Cargar datos del usuario
+      loadUserConfig();
+    });
+
+    // ===== FUNCIONES =====
+
+    async function loadUserConfig() {
+      try {
+        const response = await fetch('/api/auth/me');
+        if (!response.ok) return;
+
+        const data = await response.json();
+        const user = data.user;
+
+        document.getElementById('nombreField').value = user.nombre || '';
+        document.getElementById('usernameField').value = user.username || '';
+        document.getElementById('roleField').value = user.rol === 'admin' ? 'Administrador' : 'Empleado';
+      } catch (error) {
+        console.error('Error loading user:', error);
+      }
+    }
+
+    // Cambiar foto
+    document.getElementById('uploadPictureBtn').addEventListener('click', () => {
+      document.getElementById('profilePictureInput').click();
+    });
+
+    document.getElementById('profilePictureInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          const preview = document.getElementById('previewImage');
+          preview.src = evt.target.result;
+          preview.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // Toggle visibilidad de contraseñas
+    document.querySelectorAll('.toggle-password').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const fieldId = btn.getAttribute('data-toggle');
+        const field = document.getElementById(fieldId);
+        if (field.type === 'password') {
+          field.type = 'text';
+          btn.textContent = '🙈';
+        } else {
+          field.type = 'password';
+          btn.textContent = '👁️';
+        }
+      });
+    });
+
+    // Guardar cambios
+    document.getElementById('saveButton').addEventListener('click', async () => {
+      hideMessages();
+      const currentPwd = document.getElementById('currentPasswordField').value;
+      const newPwd = document.getElementById('newPasswordField').value;
+      const confirmPwd = document.getElementById('confirmPasswordField').value;
+      const fileInput = document.getElementById('profilePictureInput');
+
+      let hasChanges = false;
+
+      // Validar cambio de contraseña
+      if (currentPwd || newPwd || confirmPwd) {
+        if (!currentPwd || !newPwd || !confirmPwd) {
+          showError('Completa todos los campos de contraseña');
+          return;
+        }
+        if (newPwd.length < 6) {
+          showError('La contraseña debe tener al menos 6 caracteres');
+          return;
+        }
+        if (newPwd !== confirmPwd) {
+          showError('Las contraseñas no coinciden');
+          return;
+        }
+        hasChanges = true;
+      }
+
+      // Cambiar foto si se seleccionó
+      if (fileInput.files.length > 0) {
+        hasChanges = true;
+      }
+
+      if (!hasChanges) {
+        showError('No hay cambios para guardar');
+        return;
+      }
+
+      try {
+        // Cambiar contraseña
+        if (currentPwd && newPwd && confirmPwd) {
+          const res = await fetch('/api/usuarios/cambiar-contrasena', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contrasenaActual: currentPwd,
+              contraseñaNueva: newPwd
+            })
+          });
+
+          if (!res.ok) {
+            const err = await res.json();
+            showError(err.error || 'Error al cambiar contraseña');
+            return;
+          }
+        }
+
+        // Cambiar foto
+        if (fileInput.files.length > 0) {
+          const formData = new FormData();
+          formData.append('fotoPerfil', fileInput.files[0]);
+
+          const res = await fetch('/api/usuarios/foto-perfil', {
+            method: 'POST',
+            body: formData
+          });
+
+          if (!res.ok) {
+            const err = await res.json();
+            showError(err.error || 'Error al subir foto');
+            return;
+          }
+        }
+
+        // Limpiar formulario
+        document.getElementById('currentPasswordField').value = '';
+        document.getElementById('newPasswordField').value = '';
+        document.getElementById('confirmPasswordField').value = '';
+        document.getElementById('profilePictureInput').value = '';
+        document.getElementById('previewImage').style.display = 'none';
+
+        showSuccess('Cambios guardados exitosamente');
+      } catch (error) {
+        showError('Error: ' + error.message);
+      }
+    });
+
+    // Cancelar
+    document.getElementById('cancelButton').addEventListener('click', () => {
+      document.getElementById('currentPasswordField').value = '';
+      document.getElementById('newPasswordField').value = '';
+      document.getElementById('confirmPasswordField').value = '';
+      document.getElementById('profilePictureInput').value = '';
+      document.getElementById('previewImage').style.display = 'none';
+      hideMessages();
+    });
+
+    function hideMessages() {
+      document.getElementById('successMessage').style.display = 'none';
+      document.getElementById('errorMessage').style.display = 'none';
+      document.querySelectorAll('.text-danger').forEach(el => el.classList.add('d-none'));
+    }
+
+    function showSuccess(msg) {
+      document.getElementById('successText').textContent = msg;
+      document.getElementById('successMessage').style.display = 'block';
+      document.getElementById('errorMessage').style.display = 'none';
+    }
+
+    function showError(msg) {
+      document.getElementById('errorText').textContent = msg;
+      document.getElementById('errorMessage').style.display = 'block';
+      document.getElementById('successMessage').style.display = 'none';
+    }
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Gestión de Despachos - ERP Vallegrande</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background-color: #f5f3eb;
+      font-family: 'Segoe UI', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 240px;
+      height: 100%;
+      background-color: #e4e0cc;
+      padding-top: 60px;
+      transition: transform 0.3s ease-in-out;
+      z-index: 999;
+    }
+    .sidebar.collapsed { transform: translateX(-100%); }
+
+    .sidebar a {
+      display: block;
+      padding: 12px 20px;
+      color: #333;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .sidebar a.active,
+    .sidebar a:hover {
+      background-color: #7d8b4d;
+      color: #fff;
+      border-radius: 8px;
+      margin: 4px 12px;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      background-color: #f0ead2;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+    .menu-toggle {
+      cursor: pointer;
+      font-size: 1.8rem;
+      color: #5a5a2c;
+    }
+
+    /* CONTENT */
+    .content {
+      margin-left: 0;
+      padding: 80px 20px;
+      transition: margin-left 0.3s ease-in-out;
+    }
+    .content.shifted { margin-left: 240px; }
+
+    /* CARDS */
+    .stat-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+    .stat-number {
+      font-size: 2rem;
+      font-weight: bold;
+    }
+
+    /* TABLE */
+    .estado-pendiente { background: #fff3cd !important; }
+    .estado-en-ruta { background: #cfe2ff !important; }
+    .estado-entregado { background: #d1e7dd !important; }
+
+    .btn-olive { background-color: #7d8b4d; color: white; }
+    .btn-olive:hover { background-color: #6f7c45; }
+  </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-light px-3 fixed-top">
+  <div class="d-flex align-items-center">
+    <span class="menu-toggle me-3" id="toggleSidebar">☰</span>
+    <img src="img/logo_vallegrande.png" alt="Logo" height="40" class="me-2" />
+    <span class="navbar-brand mb-0 h4">Gestión de Despachos</span>
+  </div>
+
+  <div class="d-flex align-items-center gap-3">
+    <div>
+      <small class="text-muted d-block" id="userRole">Administrador</small>
+      <strong id="userDisplay">Usuario</strong>
+    </div>
+    <div class="rounded-circle bg-dark text-white d-flex justify-content-center align-items-center"
+      style="width:35px;height:35px;" id="userInitial">A</div>
+    <button id="logoutBtn" class="btn btn-sm btn-outline-danger" title="Cerrar sesión">
+      🚪 Salir
+    </button>
+  </div>
+</nav>
+
+<!-- SIDEBAR -->
+<div class="sidebar collapsed" id="sidebarMenu">
+  <a href="index.html" id="linkDashboard">🏠 Dashboard</a>
+  <a href="productos.html">📦 Inventario</a>
+  <a href="clientes.html">👥 Clientes</a>
+  <a href="remisiones.html">🧾 Remisiones</a>
+  <a href="reportes.html" id="linkReportes">📊 Reportes</a>
+  <a href="#" class="active" id="linkDespachos">🚚 Despachos</a>
+  <a href="configuracion.html" id="linkConfiguracion">⚙️ Configuración</a>
+</div>
+
+<!-- CONTENT -->
+<div class="content" id="mainContent">
+  <div class="container-fluid">
+
+    <h3 class="fw-bold text-secondary mb-4">Gestión de Despachos</h3>
+
+    <!-- DASHBOARD -->
+    <div class="row mb-4">
+      <div class="col-md-4">
+        <div class="stat-card">
+          <p>Pendientes</p>
+          <p id="statPendientes" class="stat-number">0</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="stat-card">
+          <p>En ruta</p>
+          <p id="statRuta" class="stat-number">0</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="stat-card">
+          <p>Entregados</p>
+          <p id="statEntregados" class="stat-number">0</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILTROS -->
+    <div class="card p-3 mb-4">
+      <h5>🔎 Filtros avanzados</h5>
+
+      <div class="row">
+        <div class="col-md-3">
+          <label>Fecha inicial</label>
+          <input type="date" id="fInicio" class="form-control" />
+        </div>
+
+        <div class="col-md-3">
+          <label>Fecha final</label>
+          <input type="date" id="fFin" class="form-control" />
+        </div>
+
+        <div class="col-md-3">
+          <label>Estado</label>
+          <select id="fEstado" class="form-select">
+            <option value="">Todos</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="En ruta">En ruta</option>
+            <option value="Entregado">Entregado</option>
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <label>Buscar por cliente</label>
+          <input type="text" id="fCliente" class="form-control" placeholder="Nombre..." />
+        </div>
+      </div>
+
+      <button id="btnBuscar" class="btn btn-olive mt-3">Buscar</button>
+    </div>
+
+    <!-- BOTONES GENERALES -->
+    <div class="mb-3">
+      <button id="btnExcel" class="btn btn-success">📊 Exportar Excel</button>
+      <button id="btnPDF" class="btn btn-danger">📄 Exportar PDF</button>
+    </div>
+
+    <!-- TABLA -->
+    <div class="card p-3">
+      <h5>📋 Historial de Despachos</h5>
+      <div class="table-responsive">
+        <table class="table table-hover text-center align-middle" id="tablaDespachos">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Remisión</th>
+              <th>Cliente</th>
+              <th>Fecha</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="auth.js"></script>
+<script>
+  // ===== AUTENTICACIÓN (ADMIN ONLY) =====
+  let currentUser = null;
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    // Verificar autenticación
+    currentUser = await checkAuth();
+
+    if (!currentUser) {
+      // No autenticado, ir a login
+      window.location.href = '/login.html';
+      return;
+    }
+
+    // ✅ VALIDACIÓN: Solo ADMIN puede acceder a despachos
+    if (currentUser.rol !== 'admin') {
+      console.log('⛔ Empleado intenta acceder a despachos - redirigiendo a productos');
+      window.location.href = '/productos.html';
+      return;
+    }
+
+    // Actualizar navbar
+    document.getElementById('userDisplay').textContent = currentUser.nombre;
+    document.getElementById('userRole').textContent = '👑 Administrador';
+    document.getElementById('userInitial').textContent = currentUser.nombre.charAt(0).toUpperCase();
+
+    // Agregar evento al botón de logout
+    document.getElementById('logoutBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      logout();
+    });
+
+    // Aplicar visibilidad basada en rol - ocultar pestañas para empleados
+    if (currentUser.rol === 'employee') {
+      document.getElementById('linkDashboard').style.display = 'none';
+      document.getElementById('linkReportes').style.display = 'none';
+      document.getElementById('linkDespachos').style.display = 'none';
+    }
+
+    // === Menú lateral ===
+    const toggle = document.getElementById('toggleSidebar');
+    const sidebar = document.getElementById('sidebarMenu');
+    const content = document.getElementById('mainContent');
+    toggle.addEventListener('click', () => {
+      sidebar.classList.toggle('collapsed');
+      content.classList.toggle('shifted');
+    });
+  });
+
+  // ===== FIN: AUTENTICACIÓN =====
+</script>
+
+<script src="despachos.js"></script>
+
+</body>
+</html>
